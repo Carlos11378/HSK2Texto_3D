@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diálogos HSK 2 - Áudio e 3D</title>
+    <style>
+        :root {
+            --red-china: #DE2910;
+            --red-deep: #8B0000;
+            --gold: #FFD700;
+            --bg-gradient: radial-gradient(circle, #B71C1C 0%, #4a0000 100%);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg-gradient);
+            font-family: 'Microsoft YaHei', 'Segoe UI', sans-serif;
+            color: var(--gold);
+            min-height: 100vh;
+            perspective: 1500px;
+        }
+
+        #scene {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 25px;
+            padding: 40px 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+            transform-style: preserve-3d;
+        }
+
+        .card {
+            background: rgba(255, 215, 0, 0.05);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transform-style: preserve-3d;
+            transition: transform 0.4s ease, box-shadow 0.4s ease, background 0.4s ease;
+        }
+
+        .card:hover {
+            transform: translateZ(40px) rotateY(-3deg) rotateX(3deg);
+            background: rgba(255, 215, 0, 0.12);
+            border-color: var(--gold);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6), 0 0 25px rgba(255, 215, 0, 0.4);
+        }
+
+        .header {
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            border-bottom: 2px solid var(--gold);
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-audio {
+            background: var(--gold);
+            color: var(--red-deep);
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .btn-audio:hover {
+            transform: scale(1.15);
+            box-shadow: 0 0 15px var(--gold);
+        }
+
+        .dialogue-line {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            transition: background 0.2s;
+        }
+
+        .dialogue-line:hover {
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .line-text {
+            flex-grow: 1;
+        }
+
+        .btn-line-audio {
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            font-size: 12px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .btn-line-audio:hover {
+            background: var(--gold);
+            color: var(--red-deep);
+        }
+
+        .hanzi { font-size: 18px; font-weight: bold; display: block; }
+        .pinyin { font-size: 13px; font-style: italic; opacity: 0.9; display: block; margin-top: 2px; }
+        .translation { font-size: 13px; opacity: 0.7; display: block; margin-top: 2px; }
+
+        .instructions {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0,0,0,0.8);
+            padding: 10px;
+            font-size: 13px;
+            border-top: 1px solid var(--gold);
+            z-index: 100;
+            text-align: center;
+        }
+        
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #4a0000; }
+        ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="scene"></div>
+
+    <div class="instructions">
+        🖱️ Passe o mouse sobre os cartões para o efeito 3D.<br>
+        🔊 Clique no botão dourado para ouvir o diálogo ou no botão pequeno para ouvir frase por frase.
+    </div>
+
+    <script>
+        const dialoguesData = [
+            { title: "Lição 01: O Céu", lines: [
+                {h:"A: 太阳出来了。", p:"Tàiyáng chūlái le.", t:"A: O sol saiu."},
+                {h:"B: 是，月亮也出来了。", p:"Shì, yuèliang yě chūlái le.", t:"B: Sim, a lua também saiu."},
+                {h:"A: 你看，星星出来了！", p:"Nǐ kàn, xīngxing chūlái le!", t:"A: Olhe, as estrelas saíram!"}
+            ]},
+            { title: "Lição 02: Que horas são?", lines: [
+                {h:"A: 现在是上午吗？", p:"Xiànzài shì shàngwǔ ma?", t:"A: Agora é manhã?"},
+                {h:"B: 不是，现在是中午。", p:"Bú shì, xiànzài shì zhōngwǔ.", t:"B: Não, agora é meio-dia."},
+                {h:"A: 时间过得真快。", p:"Shíjiān guò de zhēn kuài.", t:"A: O tempo passa tão rápido."}
+            ]},
+            { title: "Lição 03: Distância", lines: [
+                {h:"A: 银行离这儿远吗？", p:"Yínháng lí zhèr yuǎn ma?", t:"A: O banco fica longe daqui?"},
+                {h:"B: 不远，走路十分钟。", p:"Bù yuǎn, zǒu lù shí fēnzhōng.", t:"B: Não fica, dez minutos a pé."},
+                {h:"A: 谢谢你。", p:"Xièxie nǐ.", t:"A: Obrigado."}
+            ]},
+            { title: "Lição 04: Comida", lines: [
+                {h:"A: 我很饿，想吃鸡蛋。", p:"Wǒ hěn è, xiǎng chī jīdàn.", t:"A: Estou com muita fome, quero comer ovo."},
+                {h:"B: 汤是甜的还是酸的？", p:"Tāng shì tián de háishì suān de?", t:"B: A sopa é doce ou azeda?"},
+                {h:"A: 我想吃面条和饺子。", p:"Wǒ xiǎng chī miàntiáo hé jiǎozi.", t:"A: Quero comer macarrão e bolinhos."}
+            ]},
+            { title: "Lição 05: Estudar", lines: [
+                {h:"A: 你的作业做完了吗？", p:"Nǐ de zuòyè zuò wán le ma?", t:"A: Você terminou sua tarefa?"},
+                {h:"B: 没有，问题太难，答案错了。", p:"Méiyǒu, wèntí tài nán, dá'àn cuò le.", t:"B: Não, a pergunta é difícil, a resposta está errada."},
+                {h:"A: 我们一起复习课文吧。", p:"Wǒmen yìqǐ fùxí kèwén ba.", t:"A: Vamos revisar o texto juntos."}
+            ]},
+            { title: "Lição 06: Opinião", lines: [
+                {h:"A: 我告诉你一件事。", p:"Wǒ gàosu nǐ yí jiàn shì.", t:"A: Eu te conto uma coisa."},
+                {h:"B: 什么事？", p:"Shénme shì?", t:"B: O que foi?"},
+                {h:"A: 我觉得这个打算很好。", p:"Wǒ juéde zhège dǎsuàn hěn hǎo.", t:"A: Acho que este plano é muito bom."}
+            ]},
+            { title: "Lição 07: Comprando", lines: [
+                {h:"A: 这个太贵了。", p:"Zhège tài guì le.", t:"A: Isso é muito caro."},
+                {h:"B: 那个便宜，你换那个吧。", p:"Nàge piányi, nǐ huàn nàge ba.", t:"B: Aquele é barato, troque por aquele."},
+                {h:"A: 好，我买这个，给你钱。", p:"Hǎo, wǒ mǎi zhège, gěi nǐ qián.", t:"A: Ok, eu compro este, aqui está o dinheiro."}
+            ]},
+            { title: "Lição 08: Roupas", lines: [
+                {h:"A: 这件红衣服很漂亮。", p:"Zhè jiàn hóng yīfu hěn piàoliang.", t:"A: Esta roupa vermelha é muito bonita."},
+                {h:"B: 但是我觉得黑色更干净。", p:"Dànshì wǒ juéde hēisè gèng gānjìng.", t:"B: Mas acho que preto é mais limpo."},
+                {h:"A: 你的眼镜是什么颜色的？", p:"Nǐ de yǎnjìng shì shénme yánsè de?", t:"A: De que cor são seus óculos?"}
+            ]},
+            { title: "Lição 09: Saúde", lines: [
+                {h:"A: 我很累，有点渴。", p:"Wǒ hěn lèi, yǒudiǎn kě.", t:"A: Estou cansado e com um pouco de sede."},
+                {h:"B: 喝点水，舒服一点。", p:"Hē diǎn shuǐ, shūfu yìdiǎn.", t:"B: Beba um pouco de água, fique mais confortável."},
+                {h:"A: 谢谢，这已经成了习惯。", p:"Xièxie, zhè yǐjīng chéng le xíguàn.", t:"A: Obrigado, isso já virou um hábito."}
+            ]},
+            { title: "Lição 10: Emprestar", lines: [
+                {h:"A: 我可以借你的电脑吗？", p:"Wǒ kěyǐ jiè nǐ de diànnǎo ma?", t:"A: Posso pegar seu computador emprestado?"},
+                {h:"B: 可以，你要上网吗？", p:"Kěyǐ, nǐ yào shàngwǎng ma?", t:"B: Pode, você vai usar a internet?"},
+                {h:"A: 是，我要查词典。", p:"Shì, wǒ yào chá cídiǎn.", t:"A: Sim, vou consultar o dicionário."}
+            ]},
+            { title: "Lição 11: Reunião", lines: [
+                {h:"A: 对不起，我迟到了。", p:"Duìbuqǐ, wǒ chídào le.", t:"A: Desculpe, eu cheguei atrasado."},
+                {h:"B: 没关系，会议开始了吗？", p:"Méi guānxi, huìyì kāishǐ le ma?", t:"B: Sem problema, a reunião começou?"},
+                {h:"A: 主任正在介绍新同事。", p:"Zhǔrèn zhèngzài jièshào xīn tóngshì.", t:"A: O diretor está apresentando o novo colega."}
+            ]},
+            { title: "Lição 12: Festa", lines: [
+                {h:"A: 这是给你的礼物。", p:"Zhè shì gěi nǐ de lǐwù.", t:"A: Este é um presente para você."},
+                {h:"B: 谢谢，我很喜欢动物。", p:"Xièxie, wǒ hěn xǐhuan dòngwù.", t:"B: Obrigado, eu gosto muito de animais."},
+                {h:"A: 我们一起去唱歌跳舞吧！", p:"Wǒmen yìqǐ qù chàng gē tiào wǔ ba!", t:"A: Vamos juntos cantar e dançar!"}
+            ]},
+            { title: "Lição 13: Aparência", lines: [
+                {h:"A: 你的新衣服很长。", p:"Nǐ de xīn yīfu hěn cháng.", t:"A: Sua roupa nova é muito comprida."},
+                {h:"B: 旧衣服太短了。", p:"Jiù yīfu tài duǎn le.", t:"B: As roupas velhas estavam curtas demais."},
+                {h:"A: 那件薄的更适合你。", p:"Nà jiàn báo de gèng shìhé nǐ.", t:"A: Aquela fina combina mais com você."}
+            ]},
+            { title: "Lição 14: Razões", lines: [
+                {h:"A: 因为下雨，所以我没去。", p:"Yīnwèi xià yǔ, suǒyǐ wǒ méi qù.", t:"A: Porque choveu, então eu não fui."},
+                {h:"B: 除了下雨，风也很大。", p:"Chúle xià yǔ, fēng yě hěn dà.", t:"B: Além de chover, o vento também estava forte."},
+                {h:"A: 到处都是水。", p:"Dàochù dōu shì shuǐ.", t:"A: Havia água em todo lugar."}
+            ]},
+            { title: "Lição 15: Ações", lines: [
+                {h:"A: 你正在做什么？", p:"Nǐ zhèngzài zuò shénme?", t:"A: O que você está fazendo agora?"},
+                {h:"B: 我一直在这里看书。", p:"Wǒ yìzhí zài zhèlǐ kàn shū.", t:"B: Estou aqui lendo o tempo todo."},
+                {h:"A: 已经看完了？我们一起走吧。", p:"Yǐjīng kàn wán le? Wǒmen yìqǐ zǒu ba.", t:"A: Já terminou? Vamos juntos."}
+            ]}
+        ];
+
+        const scene = document.getElementById('scene');
+
+        let voices = [];
+        if ('speechSynthesis' in window) {
+            voices = window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => {
+                voices = window.speechSynthesis.getVoices();
+            };
+        }
+
+        // FUNÇÃO DE ÁUDIO CORRIGIDA (REMOVE AS LETRAS A e B)
+        function speak(text) {
+            if (!('speechSynthesis' in window)) {
+                alert("Seu navegador não suporta áudio. Tente o Google Chrome.");
+                return;
+            }
+            window.speechSynthesis.cancel();
+            
+            // Regex mágica: remove "A: " ou "B: " do início da string para o áudio não ler as letras
+            const cleanText = text.replace(/^[A-Za-z]:\s*/, '');
+            
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = 'zh-CN';
+            utterance.rate = 0.9;
+            
+            const zhVoice = voices.find(v => v.lang === 'zh-CN') || voices.find(v => v.lang.startsWith('zh'));
+            if (zhVoice) utterance.voice = zhVoice;
+            
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // GERANDO CARTÕES
+        dialoguesData.forEach((dialogue, index) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            
+            let linesHTML = `<div class="header">
+                                <span>${dialogue.title}</span>
+                                <button class="btn-audio" data-action="play-all" data-index="${index}" title="Ouvir diálogo">🔊</button>
+                             </div>`;
+            
+            dialogue.lines.forEach((line, lineIndex) => {
+                linesHTML += `
+                    <div class="dialogue-line">
+                        <div class="line-text">
+                            <span class="hanzi">${line.h}</span>
+                            <span class="pinyin">${line.p}</span>
+                            <span class="translation">${line.t}</span>
+                        </div>
+                        <button class="btn-line-audio" data-action="play-line" data-index="${index}" data-line="${lineIndex}" title="Ouvir frase">▶</button>
+                    </div>
+                `;
+            });
+            
+            card.innerHTML = linesHTML;
+            scene.appendChild(card);
+        });
+
+        // EVENT LISTENERS
+        document.addEventListener('click', (e) => {
+            const button = e.target.closest('button');
+            if (!button) return;
+
+            const action = button.getAttribute('data-action');
+            const index = parseInt(button.getAttribute('data-index'));
+
+            if (action === 'play-all') {
+                const fullText = dialoguesData[index].lines.map(l => l.h).join('. ');
+                speak(fullText);
+            } else if (action === 'play-line') {
+                const lineIndex = parseInt(button.getAttribute('data-line'));
+                speak(dialoguesData[index].lines[lineIndex].h);
+            }
+        });
+    </script>
+</body>
+</html>
